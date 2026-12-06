@@ -120,5 +120,7 @@ GoHighLevel (workflows, forms, pipelines, calendars, custom fields, tags, tasks,
 
 A short walkthrough of the system, from form submission to booking and no-show recovery:
 
-**[Watch the demo video (1 min 41 s)](https://github.com/Khayest/ghl-real-estate-automation-architecture/raw/main/video/GHL-portfolio-video.mp4)**
+[![Watch the demo video](video/demo-thumbnail.png)](https://github.com/Khayest/ghl-real-estate-automation-architecture/raw/main/video/GHL-portfolio-video.mp4)
+
+**Click the image to play the demo video (1 min 41 s).**
 
