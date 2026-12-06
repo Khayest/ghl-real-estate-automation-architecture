@@ -59,28 +59,23 @@ flowchart TD
 ![All five workflows published](screenshots/01-workflows-overview.png)
 
 ### Lead intake & qualification (Workflow 1)
-![Intake workflow - trigger to budget branches](screenshots/02a-intake-workflow-top.png)
-![Intake workflow - branches to nurture handoff](screenshots/02b-intake-workflow-bottom.png)
+![Workflow 1: form trigger, owner assignment, task, welcome email, budget routing and pipeline opportunity](screenshots/02-intake-workflow.png)
 
-### Lead capture form
-![Lead capture form](screenshots/08-lead-form.png)
+### From form to welcome email
+![Lead form and the welcome email it triggers](screenshots/06-form-to-welcome-email.png)
 
 ### Pipeline
 ![Real Estate Sales Pipeline](screenshots/03-pipeline-board.png)
 
 ### Contact timeline
-Tags, nurture emails, booking, and pipeline stage on one contact.
+Tags, nurture emails, booking and pipeline stage on one contact.
 
-![Contact timeline](screenshots/07-contact-timeline.png)
+![Contact timeline](screenshots/05-contact-timeline.png)
 
 ### Nurture sequence (Workflow 2)
-![Nurture workflow](screenshots/05-nurture-workflow.png)
+Wait steps are set to 1 minute for demonstration.
 
-### Execution log
-![Workflow 1 execution log](screenshots/04-execution-log.png)
-
-### Email received
-![Welcome email as received](screenshots/06-welcome-email.png)
+![Nurture workflow](screenshots/04-nurture-workflow.png)
 
 ## Testing
 
@@ -105,8 +100,7 @@ While reviewing the *Stale Lead Reactivation* enrollment history, I noticed that
 
 **Fix:** an If/Else step after the wait (`Tags includes appointment-booked`) now ends the workflow for booked leads. Everyone else continues through the original logic.
 
-![Stale workflow - wait and exit check](screenshots/09a-stale-fix-top.png)
-![Stale workflow - Already booked branch ends, others continue](screenshots/09b-stale-fix-branches.png)
+![Stale lead workflow with the new exit check for booked leads](screenshots/07-stale-lead-fix.png)
 
 ## Limitations
 
@@ -125,3 +119,4 @@ GoHighLevel (workflows, forms, pipelines, calendars, custom fields, tags, tasks,
 ## Demo Video
 
 *A short walkthrough video will be added here.*
+
