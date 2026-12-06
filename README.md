@@ -118,5 +118,7 @@ GoHighLevel (workflows, forms, pipelines, calendars, custom fields, tags, tasks,
 
 ## Demo Video
 
-*A short walkthrough video will be added here.*
+A short walkthrough of the system, from form submission to booking and no-show recovery:
+
+**[Watch the demo video (1 min 41 s)](video/GHL-portfolio-video.mp4)**
 
