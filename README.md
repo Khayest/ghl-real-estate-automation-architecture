@@ -1,39 +1,127 @@
-# Enterprise Real Estate Lead Management & Multi-Stage Nurture System (GoHighLevel)
+# Real Estate Lead Capture, Nurture & Appointment System (GoHighLevel)
 
-A production-grade, end-to-end CRM automation architecture built in GoHighLevel (GHL) designed for real estate agencies to capture, qualify, nurture, and convert inbound buyer leads autonomously.
+> **Portfolio / demo project - not client work.** Built and tested in a GoHighLevel trial account using sample leads and a test email address. No real prospects or client data are shown.
 
-## System Architecture & Workflow Logic
+A five-workflow CRM automation built in **GoHighLevel (GHL)** that takes a real estate enquiry from form submission through qualification, pipeline tracking, email nurturing, appointment booking, no-show recovery, and stale-lead re-engagement.
 
-This system is built using a decoupled multi-workflow architecture to ensure clean data hygiene, zero race conditions, and scalable lead progression.
+## The Problem
 
-### 1. Core Lead Intake & Dynamic Qualification
-- **Trigger:** Real Estate Lead Capture Form submission (`First Name`, `Last Name`, `Phone`, `Email`, `Target Budget` dropdown).
-- **Deduplication & Hygiene:** Implements preemptive tag-clearing (`Remove Contact Tag`) to prevent conflicting budget metadata on returning lead resubmissions.
-- **Assignment & Tasking:** Automatically assigns contact and opportunity ownership to the designated sales agent and generates a 1-day priority follow-up task.
-- **Conditional Routing:** Evaluates the `Target Budget Single Select` custom field into 4 distinct branches:
-  - High-Value (`$750k+`)
-  - Medium-Value (`$500k-$750k`)
-  - Standard (`$300k-$500k`)
-  - None / Unspecified
-- **Pipeline Synchronization:** Dynamically generates a pipeline opportunity in the `Real Estate Sales Pipeline` (`New Lead` stage) with matching values and inherited ownership, utilizing `Find Opportunity` and `Go To` orchestration blocks.
+Real estate agents lose leads when follow-up is slow, manual, or inconsistent. A new enquiry needs to be acknowledged immediately, qualified by budget, assigned to an agent, tracked in a pipeline, and followed up until it either books a consultation or goes cold.
 
-### 2. Automated Multi-Day Lead Nurturing
-- **Asynchronous Handoff:** Uses `Add to Workflow` to smoothly hand leads off from the intake phase without blocking execution.
-- **Smart Staging:** Automatically shifts the pipeline stage to `Nurturing / Follow-Up` and applies the `nurture-active` tag.
-- **Behavioral Interrupts:** Configured with global `Stop on Response` rules to instantly eject prospects from the sequence the moment they reply or book a call.
-- **Timed Sequence:** Delivers a 3-step value-driven email sequence before transitioning prospects to `nurture-completed`.
+## What the System Does
 
-### 3. Calendar Booking & Lifecycle Management
-- **Booking Triggers:** Listens for `Customer Booked Appointment` events on the agency's consultation calendar.
-- **Sync Actions:** Instantly applies the `appointment-booked` tag (halting any active nurture sequences) and updates the deal stage to `Appointment Booked`.
-- **Exception Handling:** Features automated **No-Show Recovery** workflows (shifting deals to `No Show` upon status change) and **Stale Lead Reactivation** (14-day inactivity trigger moving unresponsives to `Stale / Unresponsive`).
+1. A visitor submits the **Real Estate Lead Capture** form (name, phone, email, target budget).
+2. The lead is assigned an owner, an agent follow-up task is created, and a welcome email is sent.
+3. The lead is **qualified by target budget** into one of four branches and tagged accordingly.
+4. An **opportunity** is created in the *Real Estate Sales Pipeline* and the lead is handed to the nurture workflow.
+5. A **3-email nurture sequence** runs and moves the deal to *Nurturing / Follow-Up*.
+6. When the lead **books a consultation**, the deal moves to *Appointment Booked* and a confirmation email is sent.
+7. If the lead **doesn't show up**, the deal moves to *No Show* and a reschedule email is sent.
+8. Leads that finish nurturing without booking are re-engaged later and marked *Stale / Unresponsive*.
 
----
+## Architecture
 
-## 🛠️ Tech Stack & GHL Features Used
-- **CRM Objects:** Contacts, Custom Fields, Pipelines & Opportunities, Calendars.
-- **Automation Engine:** Multi-branch conditional logic, `Wait` timers, `Add/Remove Tag`, `Find Opportunity`, `Update Opportunity`, `Add to Workflow`, and `Go To` nodes.
-- **Communication Channels:** Email automated templates and system notifications.
+```mermaid
+flowchart TD
+    A[Lead Capture Form] --> B[WF1: Intake & Qualification]
+    B --> C{Target Budget}
+    C -->|750k+| D1[High-Value Lead]
+    C -->|500k-750k| D2[Medium-Value Lead]
+    C -->|300k-500k| D3[Standard Lead]
+    C -->|Not specified| D4[Budget Not Specified]
+    D1 & D2 & D3 & D4 --> E[Create / find pipeline opportunity]
+    E --> F[WF2: Nurture & Follow-Up]
+    F -->|Lead books| G[WF3: Appointment Booked]
+    F -->|Sequence ends, no booking| I[WF5: Stale Lead Reactivation]
+    G -->|Marked No Show| H[WF4: No-Show Recovery]
+```
 
----
-*Built by Khayest Aman — Automation & Integrations Developer*
+## The Five Workflows
+
+| # | Workflow | Trigger | What it does |
+|---|---|---|---|
+| 1 | **Lead Intake & Qualification** | Form submitted | Assigns owner, creates a 1-day follow-up task, sends a welcome email, clears old budget tags, routes by budget into 4 branches, tags the lead, creates/finds the opportunity, and enrolls the lead in the nurture workflow |
+| 2 | **Lead Nurture & Follow-Up** | Added from Workflow 1 | Tags `nurture-active`, moves the deal to *Nurturing / Follow-Up*, sends a 3-email sequence, then swaps the tag to `nurture-completed` |
+| 3 | **Appointment Booked & Reminders** | Appointment booked on the *Real Estate Consultation* calendar | Tags `appointment-booked`, moves the deal to *Appointment Booked*, sends a confirmation email and reminder email(s) |
+| 4 | **No-Show Recovery** | Appointment status changed to *No Show* | Tags `no-show`, moves the deal to *No Show*, sends a reschedule email |
+| 5 | **Stale Lead Reactivation** | Tag `nurture-completed` added | Waits 14 days, skips contacts who already booked, otherwise moves the deal to *Stale / Unresponsive*, tags `stale-lead`, and sends a re-engagement email |
+
+### Design details
+
+- **Data hygiene:** previous budget tags are cleared before new ones are applied, so a lead who resubmits the form with a different budget doesn't carry conflicting tags.
+- **Budget routing:** a custom single-select field (*Target Budget*) drives four branches - High-Value (`$750k+`), Medium-Value (`$500k-$750k`), Standard (`$300k-$500k`), and a fallback for unspecified budgets.
+- **Pipeline synchronization:** *Find Opportunity* and *Go To* steps make sure each branch ends up with one opportunity in the right stage, owned by the assigned agent.
+- **Workflow handoffs:** workflows pass leads to each other using enrollment actions and tags, instead of one very large workflow.
+
+## Screenshots
+
+### Workflows overview
+![All five workflows published](screenshots/01-workflows-overview.png)
+
+### Lead intake & qualification (Workflow 1)
+![Intake workflow - trigger to budget branches](screenshots/02a-intake-workflow-top.png)
+![Intake workflow - branches to nurture handoff](screenshots/02b-intake-workflow-bottom.png)
+
+### Lead capture form
+![Lead capture form](screenshots/08-lead-form.png)
+
+### Pipeline
+![Real Estate Sales Pipeline](screenshots/03-pipeline-board.png)
+
+### Contact timeline
+Tags, nurture emails, booking, and pipeline stage on one contact.
+
+![Contact timeline](screenshots/07-contact-timeline.png)
+
+### Nurture sequence (Workflow 2)
+![Nurture workflow](screenshots/05-nurture-workflow.png)
+
+### Execution log
+![Workflow 1 execution log](screenshots/04-execution-log.png)
+
+### Email received
+![Welcome email as received](screenshots/06-welcome-email.png)
+
+## Testing
+
+Tested end to end with sample leads and a test email address.
+
+| Area | Result |
+|---|---|
+| Form submission triggers Workflow 1 | Verified (execution log) |
+| Owner assignment, follow-up task, tagging | Verified |
+| Pipeline opportunity created and moved between stages | Verified |
+| Hand-off from Workflow 1 to Workflow 2 | Verified (execution log) |
+| Welcome email delivered | Verified |
+| 3 nurture emails delivered | Verified |
+| `nurture-completed` tag applied at end of nurture | Verified |
+| Appointment booking: stage move, tag, confirmation email | Verified |
+| No-show: stage move, tag, reschedule email | Verified |
+| Budget branches | Standard and High-Value branches verified with sample leads; the Medium-Value and unspecified-budget branches were not individually verified |
+
+### A bug found during testing
+
+While reviewing the *Stale Lead Reactivation* enrollment history, I noticed that a lead who had **already booked a consultation** was still waiting in the 14-day timer. When the timer ended, the workflow would have moved that lead to *Stale / Unresponsive* and sent a "we haven't heard from you" email, even though they had booked.
+
+**Fix:** an If/Else step after the wait (`Tags includes appointment-booked`) now ends the workflow for booked leads. Everyone else continues through the original logic.
+
+![Stale workflow - wait and exit check](screenshots/09a-stale-fix-top.png)
+![Stale workflow - Already booked branch ends, others continue](screenshots/09b-stale-fix-branches.png)
+
+## Limitations
+
+This is a demonstration project, and some behavior is deliberately simplified or not yet verified:
+
+- **Shortened waits.** The nurture workflow uses 1-minute waits between emails so the full sequence can be demonstrated. A real deployment would use days.
+- **Not tested:** the *Stop on Response* rule in the nurture workflow (configured, but not exercised), the appointment reminder email, the 14-day path of the stale-lead workflow, and the Medium-Value and unspecified-budget branches.
+- **Trial account, sample data.** All contacts are test records. The opportunity values in the screenshots are sample values.
+- **No workflow export.** GHL workflows can't be exported as importable JSON the way n8n workflows can, so this project is documented with screenshots and descriptions rather than a downloadable file.
+- **Email deliverability** was only checked with a Gmail test address (messages from some senders landed in the Promotions tab).
+
+## Tools
+
+GoHighLevel (workflows, forms, pipelines, calendars, custom fields, tags, tasks, email) · Conditional branching · CRM automation · Appointment scheduling
+
+## Demo Video
+
+*A short walkthrough video will be added here.*
